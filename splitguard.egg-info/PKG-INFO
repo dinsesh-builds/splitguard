@@ -1,9 +1,0 @@
-Metadata-Version: 2.4
-Name: splitguard
-Version: 0.1.0
-Summary: Find data leakage before it inflates your accuracy
-Requires-Python: >=3.9
-License-File: LICENSE
-Requires-Dist: numpy
-Requires-Dist: scikit-learn
-Dynamic: license-file
