@@ -10,7 +10,7 @@ Then I ran the tool on my ASL data. It said 416 of 2155 test rows had a near cop
 
 After that I tried a small CSV I made in a hurry. It crashed on a BOM in the header. I fixed the loader and added a test for it. That is why there is a test about a BOM.
 
-The default threshold is 0.05. It is not magic. On a two column toy file it called two clean rows a leak. At 0.01 it behaved. If your data looks nothing like hand landmarks, try a few values before you trust the verdict.
+I picked 0.05 because it worked on landmark features. That was a guess. A two column toy file called two clean rows a leak at that value. At 0.01 it behaved. Try a few values on your own data before you trust any verdict.
 
 Later I added `--explain`, because a verdict without a reason is not very useful. It prints the test row, the train row it matched and the distance. `--json` came next so a script can read the report.
 

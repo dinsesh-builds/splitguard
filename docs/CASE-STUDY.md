@@ -31,7 +31,7 @@ Threshold: 0.05
 Verdict: LEAK
 ```
 
-So about one in five test rows had a near copy in the training set. This came from how the photos were collected, not from augmentation.
+So about one in five test rows had a near copy in the training set. The photos came from short bursts on the same camera. That is where the copies came from. Augmentation was not involved in this number.
 
 ## What I changed after that
 
@@ -40,10 +40,10 @@ So about one in five test rows had a near copy in the training set. This came fr
 - Linked this tool from the ASL README so the number is not buried.
 - Wrote down the limitation instead of hiding it.
 
-## What this does not prove
+## What the number means
 
-The 19.3 percent is from one threshold on one feature format. It is not a universal measure of the dataset. Change the threshold and the number changes.
+One threshold on one feature format gives one number. Change the threshold and the number moves. I would not quote 19.3 percent without saying how I got it.
 
-It also does not mean the model is useless. It means the number needs context. That is all.
+The model can still be useful. The score just needs context before anyone repeats it.
 
 The ASL repo is here: https://github.com/dinsesh-builds/asl-sign-language

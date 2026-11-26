@@ -79,11 +79,11 @@ I ran `benchmarks/bench.py` on this machine with 8 feature columns:
 
 | Rows | Seconds |
 | --- | --- |
-| 1000 | 0.009 |
-| 5000 | 0.055 |
-| 10000 | 0.133 |
+| 1000 | 0.038 |
+| 5000 | 0.077 |
+| 10000 | 0.185 |
 
-Your machine will differ. The check compares each test row to each train row, so it grows fast on big data.
+I ran it earlier and got 0.009, 0.055 and 0.133. Same machine, different load. Treat these as a rough shape, not a promise. The check compares each test row to each train row, so it grows fast on big data.
 
 ## Where it falls short
 
@@ -102,9 +102,9 @@ python benchmarks/bench.py
 
 Four tests now. The first two cover a leak and a clean set. The other two came from bugs I hit while running the tool: a CSV with a BOM, and pickle needing permission.
 
-## What it is not
+## What you still have to do
 
-None of this replaces a held out set. A bad dataset stays bad after a clean report.
+Keep a held out set. A clean report will not rescue a bad dataset.
 
 If it says `LEAK`, go look at your split.
 
