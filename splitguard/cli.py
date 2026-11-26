@@ -16,11 +16,18 @@ def load(path):
             data = pickle.load(handle)
         return np.asarray(data["data"]), np.asarray(data["labels"])
     if suffix == ".csv":
-        with open(path, newline="", encoding="utf-8") as handle:
-            rows = list(csv.reader(handle))
-        numeric = np.asarray([[float(v) for v in row[:-1]] for row in rows if row])
-        labels = np.asarray([row[-1] for row in rows if row])
-        return numeric, labels
+        features = []
+        labels = []
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            for row in csv.reader(handle):
+                if not row:
+                    continue
+                try:
+                    features.append([float(v) for v in row[:-1]])
+                except ValueError:
+                    continue
+                labels.append(row[-1])
+        return np.asarray(features), np.asarray(labels)
     raise ValueError("Use a .pickle, .pkl or .csv file")
 
 
