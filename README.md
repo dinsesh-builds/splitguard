@@ -2,23 +2,23 @@
 
 ![CI](https://github.com/dinsesh-builds/splitguard/actions/workflows/ci.yml/badge.svg) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Find data leakage before it inflates your accuracy.
+I made this because my own model score was lying to me.
 
-SplitGuard makes a stratified train/test split, standardises the features, then checks whether each test row has a near duplicate in the training set. It is a detector, not a fix. It will not choose a better split for you.
+SplitGuard checks one thing. Are the rows you kept for testing almost copies of rows the model trained on? If yes, it prints `LEAK`. If no, it prints `CLEAN`.
 
-## Why this exists
+It does not fix your split. It only tells you that the split is bad.
 
-While training an ASL fingerspelling classifier, we found that our evaluation was too optimistic. Frames from the same capture burst were almost identical, and augmentation before the split put near copies on both sides.
+## How I found the problem
 
-Running SplitGuard on the raw dataset, with no augmentation at all, gave this:
+I was training a classifier for ASL fingerspelling. I added small noise to my images to make more training samples. Then I split the data into train and test.
 
-```
-Train / test: 8619 / 2155
-Near duplicates in test: 416 (19.3%)
-Verdict: LEAK
-```
+That order was wrong. A noisy copy could land in train while its original sat in test. The model had already seen the test image, just with a bit of noise.
 
-We moved augmentation to after the split. The 19.3 percent figure is a property of the collected data, not of augmentation, and that is the point: a plain stratified split is not always enough.
+I moved the split before the augmentation. Then I checked the raw data anyway, with no augmentation at all.
+
+It found 416 test rows out of 2155 with a near copy in train. That is 19.3 percent.
+
+I measured that on my own `data.pickle`. I did not guess it.
 
 ## Install
 
@@ -26,13 +26,20 @@ We moved augmentation to after the split. The 19.3 percent figure is a property 
 pip install -e .
 ```
 
-Or run it directly from the source folder:
+You can also run it straight from the folder:
 
 ```bash
 python -m splitguard.cli data.pickle
 ```
 
-## Use it
+## Run it
+
+```bash
+splitguard data.pickle
+splitguard notes.csv --threshold 0.01
+```
+
+From Python:
 
 ```python
 from splitguard import check
@@ -41,50 +48,52 @@ report = check(X, y)
 print(report["verdict"], report["leaked"], report["ratio"])
 ```
 
-From the command line:
+Pickle files need a dictionary with `data` and `labels`. CSV files need the label in the last column. A header row is fine.
 
-```bash
-splitguard data.pickle
-splitguard notes.csv --threshold 0.02
-```
+The command exits 1 on a leak and 0 when clean. I use that in CI.
 
-Input formats:
-
-- `.pickle` or `.pkl` with a dictionary containing `data` and `labels`.
-- `.csv` with numeric features and the label in the last column.
-
-The command exits with status 1 when leakage is detected, so it can be used in CI.
-
-## What the report means
+## What you get back
 
 | Field | Meaning |
 | --- | --- |
-| `train_size`, `test_size` | Sizes of the split |
-| `leaked` | Test rows with a near duplicate in train |
-| `ratio` | Fraction of test rows affected |
-| `threshold` | Standardised Euclidean distance cutoff, default 0.05 |
-| `verdict` | `LEAK` if any row is affected, else `CLEAN` |
-| `examples` | First ten affected test row indexes |
+| `train_size`, `test_size` | How many rows went into each set |
+| `leaked` | Test rows with a near copy in train |
+| `ratio` | That count as a fraction |
+| `threshold` | Distance cutoff, default 0.05 |
+| `verdict` | `LEAK` or `CLEAN` |
+| `examples` | First ten row numbers that were flagged |
 
-Lower the threshold for stricter checking. Raise it if you get false positives from naturally similar samples.
+## Where it falls short
 
-## Limits
+This is distance between feature rows. It is a check, not proof.
 
-- Detection is nearest neighbour distance on standardised features. It is a heuristic, not proof of leakage.
-- Complexity is roughly linear in test size times train size. Use it on datasets up to a few tens of thousands of rows.
-- It does not detect label leakage through metadata, filenames or duplicate source documents.
-- It does not replace grouped splitting. If samples come from the same session, user or capture burst, group them explicitly.
-- The default threshold was chosen for landmark style feature vectors. Calibrate it for your domain.
+It does not replace grouped splitting. If your rows come from the same person, the same session or the same camera burst, group them yourself.
 
-## Run the tests
+It will not catch label leaks in filenames or metadata.
+
+It compares every test row to every train row, so big datasets get slow.
+
+The default threshold worked for my landmark features. On a tiny two column CSV it flagged two clean rows. I lowered the threshold to 0.01 and it went quiet. So yes, you need to tune it for your data.
+
+I found that out by running it on a toy CSV. That bug is fixed in `tests/test_cli.py`.
+
+## Check it yourself
 
 ```bash
 python -m unittest discover -s tests
 ```
 
+There are three tests. One catches an injected leak. One makes sure clean data stays clean. One checks a CSV with a BOM and a header, because that crashed the first version.
+
+## What it is not
+
+It is not a replacement for a held out set. It is not a metric. It does not make a bad dataset good.
+
+If it says `LEAK`, go look at your split.
+
 ## Related
 
-- [asl-sign-language](https://github.com/dinsesh-builds/asl-sign-language), the project this tool came from.
+[asl-sign-language](https://github.com/dinsesh-builds/asl-sign-language) is the project this came from.
 
 ## License
 

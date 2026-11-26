@@ -1,12 +1,12 @@
 # Contributing
 
-Issues and patches are welcome.
+Send issues or patches. That is enough.
 
-## Before you open an issue
+## If something looks wrong
 
-Include the input format, approximate number of rows, the threshold used and the report you got. If you think the verdict is wrong, include a small example dataset.
+Tell me the file format, roughly how many rows you have, the threshold you used, and what the report printed. If you think the verdict is wrong, a few example rows help a lot. Do not upload private data.
 
-## Development
+## Working on it
 
 ```bash
 python -m venv .venv
@@ -14,6 +14,8 @@ pip install -e .
 python -m unittest discover -s tests
 ```
 
-## Changes
+## Two rules I try to keep
 
-Keep the tool a detector, not a splitting library. Add a test for any change to the distance logic. Add a line to `CHANGELOG.md` under Unreleased.
+Keep this a checker. Do not turn it into a splitting library.
+
+If you change the distance logic, add a test that fails without your change. Add a line to the changelog too.
