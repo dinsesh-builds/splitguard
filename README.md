@@ -8,6 +8,15 @@ SplitGuard checks one thing. Are the rows you kept for testing almost copies of 
 
 It does not fix your split. It only tells you that the split is bad.
 
+## Try it in ten seconds
+
+```bash
+pip install -e .
+splitguard examples/leaky.csv --explain
+```
+
+The example file is in this repo. It has 220 rows and 20 duplicate pairs. The tool finds 7 of them.
+
 ## How I found the problem
 
 I was training a classifier for ASL fingerspelling. I added small noise to my images to make more training samples. Then I split the data into train and test.
@@ -18,26 +27,26 @@ I moved the split before the augmentation. Then I checked the raw data anyway, w
 
 It found 416 test rows out of 2155 with a near copy in train. That is 19.3 percent.
 
-I measured that on my own `data.pickle`. I did not guess it.
+The full story is in [docs/CASE-STUDY.md](docs/CASE-STUDY.md).
 
-## Install
-
-```bash
-pip install -e .
-```
-
-You can also run it straight from the folder:
+## Run it on your data
 
 ```bash
-python -m splitguard.cli data.pickle
+splitguard data.csv
+splitguard data.csv --threshold 0.01
+splitguard data.csv --explain
+splitguard data.csv --json
 ```
 
-## Run it
+CSV files need the label in the last column. A header row is fine. A UTF-8 BOM is fine too, because that crashed the first version and I fixed it.
+
+Pickle files need an extra flag:
 
 ```bash
-splitguard data.pickle
-splitguard notes.csv --threshold 0.01
+splitguard data.pickle --allow-pickle
 ```
+
+I added that on purpose. Python pickle can run code when it opens a file. I do not want a tool that quietly opens any pickle you point at it. See [SECURITY.md](SECURITY.md).
 
 From Python:
 
@@ -48,9 +57,7 @@ report = check(X, y)
 print(report["verdict"], report["leaked"], report["ratio"])
 ```
 
-Pickle files need a dictionary with `data` and `labels`. CSV files need the label in the last column. A header row is fine.
-
-The command exits 1 on a leak and 0 when clean. I use that in CI.
+The command exits 1 on a leak, 0 when clean, and 2 on a bad input. I use that in CI.
 
 ## What you get back
 
@@ -62,6 +69,21 @@ The command exits 1 on a leak and 0 when clean. I use that in CI.
 | `threshold` | Distance cutoff, default 0.05 |
 | `verdict` | `LEAK` or `CLEAN` |
 | `examples` | First ten row numbers that were flagged |
+| `matches` | Test row, closest train row, distance and label |
+
+`--explain` prints the matches in plain text. `--json` prints the whole report for other tools to read.
+
+## Speed
+
+I ran `benchmarks/bench.py` on this machine with 8 feature columns:
+
+| Rows | Seconds |
+| --- | --- |
+| 1000 | 0.009 |
+| 5000 | 0.055 |
+| 10000 | 0.133 |
+
+Your machine will differ. The check compares each test row to each train row, so it grows fast on big data.
 
 ## Where it falls short
 
@@ -71,29 +93,22 @@ It does not replace grouped splitting. If your rows come from the same person, t
 
 It will not catch label leaks in filenames or metadata.
 
-It compares every test row to every train row, so big datasets get slow.
-
-The default threshold worked for my landmark features. On a tiny two column CSV it flagged two clean rows. I lowered the threshold to 0.01 and it went quiet. So yes, you need to tune it for your data.
-
-I found that out by running it on a toy CSV. That bug is fixed in `tests/test_cli.py`.
+The default threshold worked for my landmark features. On a tiny two column CSV it flagged two clean rows. At 0.01 it went quiet. So yes, you need to tune it for your data.
 
 ## Check it yourself
 
 ```bash
 python -m unittest discover -s tests
+python benchmarks/bench.py
 ```
 
-There are three tests. One catches an injected leak. One makes sure clean data stays clean. One checks a CSV with a BOM and a header, because that crashed the first version.
+There are four tests. One catches an injected leak. One keeps clean data clean. One covers a CSV with a BOM and a header. One makes sure pickle needs permission.
 
 ## What it is not
 
 It is not a replacement for a held out set. It is not a metric. It does not make a bad dataset good.
 
 If it says `LEAK`, go look at your split.
-
-## Related
-
-[asl-sign-language](https://github.com/dinsesh-builds/asl-sign-language) is the project this came from.
 
 ## License
 

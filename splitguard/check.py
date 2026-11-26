@@ -29,6 +29,16 @@ def check(X, y, threshold=0.05, test_size=0.2, seed=42):
     leaked = distances[:, 0] <= threshold
     leaked_rows = np.flatnonzero(leaked)
 
+    matches = [
+        {
+            "test_row": int(row),
+            "train_row": int(indices[row, 0]),
+            "distance": float(distances[row, 0]),
+            "label": str(test_y[row]),
+        }
+        for row in leaked_rows[:10]
+    ]
+
     return {
         "train_size": len(train_x),
         "test_size": len(test_x),
@@ -36,6 +46,7 @@ def check(X, y, threshold=0.05, test_size=0.2, seed=42):
         "ratio": float(leaked.mean()),
         "threshold": threshold,
         "verdict": "LEAK" if leaked.any() else "CLEAN",
-        "examples": [int(i) for i in leaked_rows[:10]],
-        "leaked_labels": [str(v) for v in test_y[leaked_rows[:10]]],
+        "examples": [m["test_row"] for m in matches],
+        "leaked_labels": [m["label"] for m in matches],
+        "matches": matches,
     }

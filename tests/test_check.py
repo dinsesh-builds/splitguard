@@ -19,6 +19,8 @@ class SplitGuardTests(unittest.TestCase):
         report = check(duplicated, duplicated_labels)
         self.assertEqual(report["verdict"], "LEAK")
         self.assertGreater(report["leaked"], 0)
+        self.assertIn("train_row", report["matches"][0])
+        self.assertGreaterEqual(report["matches"][0]["distance"], 0)
 
     def test_clean_data_is_not_flagged(self):
         rng = np.random.default_rng(11)

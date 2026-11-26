@@ -12,4 +12,12 @@ After that I tried a small CSV I made in a hurry. It crashed on a BOM in the hea
 
 The default threshold is 0.05. It is not magic. On a two column toy file it called two clean rows a leak. At 0.01 it behaved. If your data looks nothing like hand landmarks, try a few values before you trust the verdict.
 
+Later I added `--explain`, because a verdict without a reason is not very useful. It prints the test row, the train row it matched and the distance. `--json` came next so a script can read the report.
+
+I also added a gate on pickle files. Python pickle can run code when it opens a file. It felt wrong to ship a tool that opens any pickle you point at it without asking. Now you need `--allow-pickle`. CSV needs no such flag.
+
+I made an example CSV with 20 known duplicate pairs so someone can try the tool without using their own data. It found 7 of them at the default threshold. That is not all 20, because only a fraction of duplicates land in the test half after the split.
+
+The benchmark is small and honest. On my machine, 10k rows and 8 features took about 0.133 seconds. Do not treat that as a promise for your data.
+
 I did not put this on a package index. Maybe later, if someone asks.
