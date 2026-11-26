@@ -6,7 +6,7 @@ I made this because my own model score was lying to me.
 
 SplitGuard checks one thing. Are the rows you kept for testing almost copies of rows the model trained on? If yes, it prints `LEAK`. If no, it prints `CLEAN`.
 
-It does not fix your split. It only tells you that the split is bad.
+Your split stays your job. SplitGuard only points at the problem.
 
 ## Try it in ten seconds
 
@@ -87,13 +87,11 @@ Your machine will differ. The check compares each test row to each train row, so
 
 ## Where it falls short
 
-This is distance between feature rows. It is a check, not proof.
+Distance alone cannot prove leakage. Treat the verdict as a hint and go inspect the rows.
 
-It does not replace grouped splitting. If your rows come from the same person, the same session or the same camera burst, group them yourself.
+Grouped splitting is still on you. Same person, same session, same camera burst, those rows belong together no matter what this tool says. Filenames and metadata can leak labels too, and I do not look at either.
 
-It will not catch label leaks in filenames or metadata.
-
-The default threshold worked for my landmark features. On a tiny two column CSV it flagged two clean rows. At 0.01 it went quiet. So yes, you need to tune it for your data.
+The threshold needs tuning. My landmark features behaved at 0.05. A two column CSV I made in a hurry did not, it flagged two clean rows until I dropped to 0.01.
 
 ## Check it yourself
 
@@ -102,11 +100,11 @@ python -m unittest discover -s tests
 python benchmarks/bench.py
 ```
 
-There are four tests. One catches an injected leak. One keeps clean data clean. One covers a CSV with a BOM and a header. One makes sure pickle needs permission.
+Four tests now. The first two cover a leak and a clean set. The other two came from bugs I hit while running the tool: a CSV with a BOM, and pickle needing permission.
 
 ## What it is not
 
-It is not a replacement for a held out set. It is not a metric. It does not make a bad dataset good.
+None of this replaces a held out set. A bad dataset stays bad after a clean report.
 
 If it says `LEAK`, go look at your split.
 
