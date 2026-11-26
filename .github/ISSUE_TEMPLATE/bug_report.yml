@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a wrong verdict or a crash
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Expected verdict, actual verdict, and the report you saw.
+    validations:
+      required: true
+  - type: input
+    id: shape
+    attributes:
+      label: Rows, features and input format
+    validations:
+      required: true
+  - type: input
+    id: threshold
+    attributes:
+      label: Threshold used
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example dataset
+      description: A few rows are enough. Do not upload private data.

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: SplitGuard
+type: software
+authors:
+  - name: dinsesh-builds
+repository-code: https://github.com/dinsesh-builds/splitguard
+license: MIT
+keywords:
+  - data-leakage
+  - machine-learning
+  - evaluation
+  - cross-validation
