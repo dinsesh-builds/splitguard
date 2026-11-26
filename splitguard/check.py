@@ -4,6 +4,16 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
 
+def split_and_scale(X, y, test_size=0.2, seed=42):
+    counts = np.unique(y, return_counts=True)[1]
+    stratify = y if len(counts) > 1 and counts.min() >= 2 else None
+    train_raw, test_raw, _, test_y = train_test_split(
+        X, y, test_size=test_size, stratify=stratify, random_state=seed
+    )
+    scaler = StandardScaler().fit(train_raw)
+    return scaler.transform(train_raw), scaler.transform(test_raw), test_y
+
+
 def check(X, y, threshold=0.05, test_size=0.2, seed=42):
     """Report test rows that have a near duplicate in the training split."""
     X = np.asarray(X, dtype=float)
@@ -16,13 +26,7 @@ def check(X, y, threshold=0.05, test_size=0.2, seed=42):
     if len(X) < 10:
         raise ValueError("Need at least 10 samples")
 
-    scaled = StandardScaler().fit_transform(X)
-    counts = np.unique(y, return_counts=True)[1]
-    stratify = y if len(counts) > 1 and counts.min() >= 2 else None
-
-    train_x, test_x, _, test_y = train_test_split(
-        scaled, y, test_size=test_size, stratify=stratify, random_state=seed
-    )
+    train_x, test_x, test_y = split_and_scale(X, y, test_size, seed)
 
     neighbors = NearestNeighbors(n_neighbors=1).fit(train_x)
     distances, indices = neighbors.kneighbors(test_x)

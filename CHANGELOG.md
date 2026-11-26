@@ -8,7 +8,7 @@ First version.
 - A command line tool for CSV files. Pickle needs `--allow-pickle` on purpose.
 - `--explain` shows which train row each test row matched.
 - `--json` prints the full report for CI or scripts.
-- Four tests. One for an injected leak, one for clean data, one for a CSV with a BOM and a header, one for the pickle gate.
+- Five tests. A leak, a clean set, a CSV with a BOM and a header, the pickle gate, and a check that the scaler fits on train only.
 - An example CSV with known duplicates and a case study from the ASL dataset.
 - A small benchmark script and measured timings in the README.
 

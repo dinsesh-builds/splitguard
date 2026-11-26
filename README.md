@@ -100,7 +100,7 @@ python -m unittest discover -s tests
 python benchmarks/bench.py
 ```
 
-Four tests now. The first two cover a leak and a clean set. The other two came from bugs I hit while running the tool: a CSV with a BOM, and pickle needing permission.
+Five tests now. Two cover a leak and a clean set. Two came from bugs I hit while running the tool: a CSV with a BOM, and pickle needing permission. The fifth checks that the scaler is fitted on the training rows only. I got that wrong in the first version and fixed it.
 
 ## What you still have to do
 

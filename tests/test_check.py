@@ -7,9 +7,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from splitguard import check
+from splitguard.check import split_and_scale
 
 
 class SplitGuardTests(unittest.TestCase):
+    def test_scaler_is_fitted_on_train_only(self):
+        rng = np.random.default_rng(19)
+        X = rng.normal(loc=5.0, size=(120, 4))
+        y = np.array(["a"] * 60 + ["b"] * 60)
+        train_x, test_x, test_y = split_and_scale(X, y)
+        self.assertTrue(np.allclose(train_x.mean(axis=0), 0))
+        self.assertEqual(len(test_x), len(test_y))
+
     def test_detects_injected_duplicates(self):
         rng = np.random.default_rng(7)
         clean = rng.normal(size=(60, 8))
