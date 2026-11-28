@@ -2,6 +2,10 @@
 
 ![CI](https://github.com/dinsesh-builds/splitguard/actions/workflows/ci.yml/badge.svg) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![SplitGuard reporting 7 near duplicates in the example CSV](docs/cli-output.png)
+
+![Animated SplitGuard output](docs/demo.svg)
+
 I made this because my own model score was lying to me.
 
 SplitGuard checks one thing. Are the rows you kept for testing almost copies of rows the model trained on? If yes, it prints `LEAK`. If no, it prints `CLEAN`.
