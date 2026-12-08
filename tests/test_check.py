@@ -38,6 +38,21 @@ class SplitGuardTests(unittest.TestCase):
         report = check(X, y)
         self.assertEqual(report["verdict"], "CLEAN")
 
+    def test_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            check(np.array([[1.0], [2.0]]), np.array([1]))
+
+    def test_rejects_bad_threshold_and_test_size(self):
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(20, 2))
+        y = np.array(["a"] * 10 + ["b"] * 10)
+        with self.assertRaises(ValueError):
+            check(X, y, threshold=-0.1)
+        with self.assertRaises(ValueError):
+            check(X, y, test_size=0)
+        with self.assertRaises(ValueError):
+            check(X, y, test_size=1)
+
 
 if __name__ == "__main__":
     unittest.main()

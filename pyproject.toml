@@ -5,9 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "splitguard"
 version = "0.1.0"
-description = "Find data leakage before it inflates your accuracy"
+description = "Find near-duplicate leakage between train and test splits."
+readme = "README.md"
 requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Dinesh M" }]
 dependencies = ["numpy", "scikit-learn"]
+keywords = ["machine-learning", "data-leakage", "scikit-learn", "evaluation"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Repository = "https://github.com/dinsesh-builds/splitguard"
+Issues = "https://github.com/dinsesh-builds/splitguard/issues"
+Case-Study = "https://github.com/dinsesh-builds/splitguard/blob/main/docs/CASE-STUDY.md"
 
 [project.scripts]
 splitguard = "splitguard.cli:main"

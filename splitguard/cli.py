@@ -19,25 +19,42 @@ def load(path, allow_pickle=False):
             )
         with open(path, "rb") as handle:
             data = pickle.load(handle)
-        return np.asarray(data["data"]), np.asarray(data["labels"])
+        try:
+            features = data["data"]
+            labels = data["labels"]
+        except (TypeError, KeyError) as exc:
+            raise ValueError("Pickle file must contain 'data' and 'labels' keys") from exc
+        return np.asarray(features), np.asarray(labels)
     if suffix == ".csv":
         features = []
         labels = []
+        width = None
         with open(path, newline="", encoding="utf-8-sig") as handle:
-            for row in csv.reader(handle):
-                if not row:
+            for line_no, row in enumerate(csv.reader(handle), start=1):
+                if not row or all(not cell.strip() for cell in row):
                     continue
                 try:
-                    features.append([float(v) for v in row[:-1]])
+                    values = [float(v) for v in row[:-1]]
                 except ValueError:
-                    continue
+                    if not features:
+                        continue  # header row
+                    raise ValueError(f"Bad CSV row {line_no} in {path}: expected numeric feature values")
+                if not values:
+                    raise ValueError(f"Bad CSV row {line_no} in {path}: expected feature columns before the label")
+                if width is None:
+                    width = len(values)
+                elif len(values) != width:
+                    raise ValueError(f"Bad CSV row {line_no} in {path}: expected {width} feature columns, got {len(values)}")
+                features.append(values)
                 labels.append(row[-1])
+        if not features:
+            raise ValueError("CSV file has no data rows")
         return np.asarray(features), np.asarray(labels)
     raise ValueError("Use a .pickle, .pkl or .csv file")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Find data leakage before it inflates your accuracy")
+    parser = argparse.ArgumentParser(description="Find near-duplicate leakage between train and test splits")
     parser.add_argument("path", help="CSV file, or pickle with data and labels")
     parser.add_argument("--threshold", type=float, default=0.05, help="standardised distance threshold")
     parser.add_argument("--allow-pickle", action="store_true", help="open pickle files you trust")

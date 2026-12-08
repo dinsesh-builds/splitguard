@@ -18,8 +18,8 @@ Then I wanted to know if the raw data was already a problem, before any augmenta
 
 I ran SplitGuard on the raw `data.pickle`. The exact command was:
 
-```
-python -m splitguard.cli data.pickle --allow-pickle
+```bash
+splitguard data.pickle --allow-pickle
 ```
 
 The output:
