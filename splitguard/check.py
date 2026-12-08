@@ -25,6 +25,10 @@ def check(X, y, threshold=0.05, test_size=0.2, seed=42):
         raise ValueError("X and y must have the same length")
     if len(X) < 10:
         raise ValueError("Need at least 10 samples")
+    if threshold < 0:
+        raise ValueError("threshold must be >= 0")
+    if not 0 < test_size < 1:
+        raise ValueError("test_size must be between 0 and 1")
 
     train_x, test_x, test_y = split_and_scale(X, y, test_size, seed)
 

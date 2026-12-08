@@ -73,6 +73,7 @@ The command exits 1 on a leak, 0 when clean, and 2 on a bad input. I use that in
 | `threshold` | Distance cutoff, default 0.05 |
 | `verdict` | `LEAK` or `CLEAN` |
 | `examples` | First ten row numbers that were flagged |
+| `leaked_labels` | Labels for the first ten flagged rows |
 | `matches` | Test row, closest train row, distance and label |
 
 `--explain` prints the matches in plain text. `--json` prints the whole report for other tools to read.
@@ -104,7 +105,7 @@ python -m unittest discover -s tests
 python benchmarks/bench.py
 ```
 
-Five tests now. Two cover a leak and a clean set. Two came from bugs I hit while running the tool: a CSV with a BOM, and pickle needing permission. The fifth checks that the scaler is fitted on the training rows only. I got that wrong in the first version and fixed it.
+Tests cover a leak and a clean set, the BOM/header CSV case, pickle permission, scaler fit on train only, CLI exit codes/JSON/explain output, and bad CSV rows. I added most of these after hitting the bugs myself.
 
 ## What you still have to do
 
